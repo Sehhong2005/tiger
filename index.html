@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Say Tiger</title>
+
+<style>
+body {
+    font-family: "Comic Sans MS", Arial;
+    background: linear-gradient(135deg, #A1FFCE, #FAFFD1);
+    text-align: center;
+    padding: 30px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+}
+
+.word {
+    font-size: 50px;
+    font-weight: bold;
+    margin: 20px;
+}
+
+img {
+    width: 200px;
+    border-radius: 20px;
+    margin: 20px 0;
+}
+
+button {
+    font-size: 20px;
+    padding: 12px 25px;
+    margin: 10px;
+    background-color: #5DADE2;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.result {
+    font-size: 24px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.score {
+    font-size: 20px;
+}
+
+/* OPTIONAL: shake effect bila salah */
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🐯 Say The Word</h1>
+
+    <!-- Gambar sendiri -->
+    <img src="tiger.png">
+
+    <!-- Perkataan -->
+    <div class="word">TIGER</div>
+
+    <!-- Button -->
+    <button onclick="sebutPerkataan()">🔊 Hear Word</button>
+    <button onclick="ujiSebutan()">🎤 Speak</button>
+
+    <!-- Result -->
+    <div class="result" id="result"></div>
+    <div class="score" id="score">Score: 0</div>
+</div>
+
+<!-- Audio -->
+<audio id="betulSound" src="betul.mp3"></audio>
+<audio id="salahSound" src="salah.mp3"></audio>
+
+<script>
+let markah = 0;
+
+// Sebut perkataan
+function sebutPerkataan() {
+    const suara = new SpeechSynthesisUtterance("tiger");
+    suara.lang = "en-US";
+    speechSynthesis.speak(suara);
+}
+
+// Uji sebutan
+function ujiSebutan() {
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Browser tidak support voice");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+
+    recognition.start();
+    document.getElementById("result").innerText = "🎧 Listening...";
+
+    recognition.onresult = function(event) {
+        const sebutan = event.results[0][0].transcript.toLowerCase();
+
+        if (sebutan.includes("tiger")) {
+            markah += 10;
+            document.getElementById("result").innerText = "🎉 Correct!";
+            document.getElementById("result").style.color = "green";
+
+            // mainkan bunyi betul
+            const sound = document.getElementById("betulSound");
+            sound.currentTime = 0;
+            sound.play();
+
+        } else {
+            document.getElementById("result").innerHTML =
+                "❌ Try again!<br>You said: " + sebutan;
+            document.getElementById("result").style.color = "red";
+
+            // bunyi salah
+            const wrongSound = document.getElementById("salahSound");
+            wrongSound.currentTime = 0;
+            wrongSound.play();
+
+            // OPTIONAL: shake effect
+            const container = document.querySelector(".container");
+            container.style.animation = "shake 0.3s";
+            setTimeout(() => { container.style.animation = ""; }, 300);
+        }
+
+        document.getElementById("score").innerText = "Score: " + markah;
+    };
+}
+</script>
+
+</body>
+</html>
